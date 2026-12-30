@@ -70,7 +70,7 @@ variable "gatekeeper_tag" {
 variable "otel_extension_version" {
   type        = string
   description = "GitHub release tag for the ArgoCD OTEL extension tarball."
-  default     = "v0.1.5"
+  default     = "v0.1.6"
 
   validation {
     condition     = trimspace(var.otel_extension_version) != ""
