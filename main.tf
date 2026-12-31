@@ -58,9 +58,9 @@ variable "gatekeeper_tag" {
   description = "Image tag (SHA or semver) for ghcr.repo.gpkg.io/glueops/gatekeeper.platform.glueops.dev"
 }
 
-# The OTEL extension frontend is installed when the caller passes its version and
-# checksum. The defaults are deliberately invalid: without real values Argo CD runs
-# normally, just without the extension. The frontend renders NOTHING when it
+# The OTEL extension frontend is installed when the caller passes its version.
+# The default is deliberately invalid: without a real version Argo CD runs normally,
+# just without the extension. The frontend renders NOTHING when it
 # has no links to show (see StatusPanel in GlueOps/argo-cd-ui-extention): a cluster
 # whose backend is not up yet shows no panel at all, rather than an error box.
 #
@@ -70,7 +70,7 @@ variable "gatekeeper_tag" {
 # This module must never deploy a second copy of it.
 variable "otel_extension_version" {
   type        = string
-  description = "GitHub release tag of the ArgoCD OTEL extension (GlueOps/argo-cd-ui-extention). Example: v0.4.0"
+  description = "GitHub release tag of the ArgoCD OTEL extension (GlueOps/argo-cd-ui-extention). Must be v0.4.0 or newer: older releases have no checksums.txt."
   default     = "placeholder_otel_extension_version"
 
   validation {
@@ -79,20 +79,9 @@ variable "otel_extension_version" {
   }
 }
 
-variable "otel_extension_sha256" {
-  type        = string
-  description = "SHA-256 checksum of extension.tar.gz in that release. The extension is only installed if it matches."
-  default     = "placeholder_otel_extension_sha256"
-
-  validation {
-    condition     = can(regex("^(placeholder_otel_extension_sha256|[0-9a-f]{64})$", var.otel_extension_sha256))
-    error_message = "otel_extension_sha256 must be 64 lowercase hex characters, without \"sha256:\""
-  }
-}
-
 
 output "helm_values" {
-  value = replace(replace(replace(replace(replace(replace(
+  value = replace(replace(replace(replace(replace(
     replace(
       replace(
         replace(
@@ -104,7 +93,6 @@ output "helm_values" {
     "      placeholder_argocd_rbac_policies", var.argocd_rbac_policies),
     "placeholder_argocd_app_version", var.argocd_app_version),
     "placeholder_gatekeeper_tag", var.gatekeeper_tag),
-    "placeholder_otel_extension_version", var.otel_extension_version),
-    "placeholder_otel_extension_sha256", var.otel_extension_sha256
+    "placeholder_otel_extension_version", var.otel_extension_version
   )
 }
