@@ -251,6 +251,29 @@ configs:
       p, role:otel-extension, extensions, invoke, otel-extension, allow
   # @ignored
 server:
+  initContainers:
+    # The installer below only reads a checksum from a file or URL, so this writes
+    # ours to a file. `|| true`: a problem here must never keep Argo CD from
+    # starting. Without the file the extension is not installed.
+    - name: otel-extension-checksum
+      image: "{{ .Values.server.extensions.image.repository }}:{{ .Values.server.extensions.image.tag }}"
+      command: ["sh", "-c", 'echo "$SHA256  extension.tar.gz" > /tmp/otel-extension.sha256 || true']
+      env:
+        - name: SHA256
+          value: "placeholder_otel_extension_sha256"
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
   extensions:
     enabled: true
     # Pinned to the gpkg mirror: the chart defaults this installer image to
@@ -262,6 +285,8 @@ server:
         env:
           - name: EXTENSION_URL
             value: "https://repo.gpkg.io/repository/raw-github/GlueOps/argo-cd-ui-extention/releases/download/placeholder_otel_extension_version/extension.tar.gz"
+          - name: EXTENSION_CHECKSUM_URL
+            value: "file:///tmp/otel-extension.sha256"
           - name: IGNORE_FAILURE
             value: "true"
   # @ignored

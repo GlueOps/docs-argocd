@@ -58,8 +58,9 @@ variable "gatekeeper_tag" {
   description = "Image tag (SHA or semver) for ghcr.repo.gpkg.io/glueops/gatekeeper.platform.glueops.dev"
 }
 
-# The OTEL extension frontend is always on, for every cluster -- there is no
-# enable/disable switch. That is safe because the frontend renders NOTHING when it
+# The OTEL extension frontend is installed when the caller passes its version and
+# checksum. The defaults are deliberately invalid: without real values Argo CD runs
+# normally, just without the extension. The frontend renders NOTHING when it
 # has no links to show (see StatusPanel in GlueOps/argo-cd-ui-extention): a cluster
 # whose backend is not up yet shows no panel at all, rather than an error box.
 #
@@ -69,27 +70,29 @@ variable "gatekeeper_tag" {
 # This module must never deploy a second copy of it.
 variable "otel_extension_version" {
   type        = string
-  description = "GitHub release tag for the ArgoCD OTEL extension tarball."
-  default     = "v0.3.0"
+  description = "GitHub release tag of the ArgoCD OTEL extension (GlueOps/argo-cd-ui-extention). Example: v0.4.0"
+  default     = "placeholder_otel_extension_version"
 
   validation {
-    condition     = trimspace(var.otel_extension_version) != ""
-    error_message = "otel_extension_version must be non-empty"
-  }
-
-  validation {
-    condition     = length(regexall("\\s", trimspace(var.otel_extension_version))) == 0
-    error_message = "otel_extension_version must not contain whitespace"
+    condition     = can(regex("^(placeholder_otel_extension_version|v[0-9]+\\.[0-9]+\\.[0-9]+(-rc[0-9]+)?)$", var.otel_extension_version))
+    error_message = "otel_extension_version must be a release tag such as v0.4.0"
   }
 }
 
-locals {
-  otel_extension_version_trimmed = trimspace(var.otel_extension_version)
+variable "otel_extension_sha256" {
+  type        = string
+  description = "SHA-256 checksum of extension.tar.gz in that release. The extension is only installed if it matches."
+  default     = "placeholder_otel_extension_sha256"
+
+  validation {
+    condition     = can(regex("^(placeholder_otel_extension_sha256|[0-9a-f]{64})$", var.otel_extension_sha256))
+    error_message = "otel_extension_sha256 must be 64 lowercase hex characters, without \"sha256:\""
+  }
 }
 
 
 output "helm_values" {
-  value = replace(replace(replace(replace(replace(
+  value = replace(replace(replace(replace(replace(replace(
     replace(
       replace(
         replace(
@@ -101,6 +104,7 @@ output "helm_values" {
     "      placeholder_argocd_rbac_policies", var.argocd_rbac_policies),
     "placeholder_argocd_app_version", var.argocd_app_version),
     "placeholder_gatekeeper_tag", var.gatekeeper_tag),
-    "placeholder_otel_extension_version", local.otel_extension_version_trimmed
+    "placeholder_otel_extension_version", var.otel_extension_version),
+    "placeholder_otel_extension_sha256", var.otel_extension_sha256
   )
 }
