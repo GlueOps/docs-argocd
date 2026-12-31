@@ -242,13 +242,13 @@ configs:
     # This default policy is for GlueOps orgs/teams only. Please change it to reflect your own orgs/teams.
     # `development` is the project that all developers are expected to deploy under
     # @default -- `''` (See [values.yaml])
-    # Extensions are denied unless a policy allows them. Only Argo CD built-in
-    # roles are referenced: custom roles come from each tenant's own
-    # argocd_rbac_policies, so naming one here would dangle on other clusters.
+    # Every logged-in user gets this role on top of their own, and a deny rule can't
+    # take it away. Only allow things here that are safe for everyone. Argo CD only
+    # serves the extension for applications the user can already open.
+    policy.default: role:otel-extension
     policy.csv: |
       placeholder_argocd_rbac_policies
-      p, role:readonly, extensions, invoke, otel-extension, allow
-      p, role:admin, extensions, invoke, otel-extension, allow
+      p, role:otel-extension, extensions, invoke, otel-extension, allow
   # @ignored
 server:
   extensions:
