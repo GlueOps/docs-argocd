@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/GlueOps/docs-argocd/compare/v0.23.1...v0.24.0) (2026-12-31)
+
+
+### Features
+
+* show the links panel to every user, and take its version from the caller ([#76](https://github.com/GlueOps/docs-argocd/issues/76)) ([b6cdb9f](https://github.com/GlueOps/docs-argocd/commit/b6cdb9f88de43560230693529ed61e23d751e895))
+
 ## [0.23.1](https://github.com/GlueOps/docs-argocd/compare/v0.23.0...v0.23.1) (2026-09-18)
 
 
