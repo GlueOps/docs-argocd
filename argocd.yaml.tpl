@@ -158,6 +158,7 @@ applicationSet:
   replicas: 2
 configs:
   params:
+    reposerver.log.level: warn
     server.insecure: true
     server.enable.proxy.extension: true
   cm:
